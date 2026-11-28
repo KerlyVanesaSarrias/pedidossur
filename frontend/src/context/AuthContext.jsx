@@ -3,24 +3,31 @@ import { authApi } from '../api/servicios.js';
 
 const AuthContext = createContext(null);
 
+const leerUsuario = () => {
+  const guardado = localStorage.getItem('ps_usuario') ?? sessionStorage.getItem('ps_usuario');
+  return guardado ? JSON.parse(guardado) : null;
+};
+
 /** Guarda quién inició sesión y lo comparte con cualquier componente sin pasar props. */
 export function AuthProvider({ children }) {
-  // El valor inicial se lee de localStorage para no perder la sesión al recargar
-  const [usuario, setUsuario] = useState(() => {
-    const guardado = localStorage.getItem('ps_usuario');
-    return guardado ? JSON.parse(guardado) : null;
-  });
+  // El valor inicial se lee del navegador para no perder la sesión al recargar
+  const [usuario, setUsuario] = useState(leerUsuario);
 
-  async function login(correo, clave) {
+  /** Con "Recordarme" la sesión queda en localStorage; si no, solo dura mientras la pestaña esté abierta. */
+  async function login(correo, clave, recordar = true) {
     const { token, usuario } = await authApi.login(correo, clave);
-    localStorage.setItem('ps_token', token);
-    localStorage.setItem('ps_usuario', JSON.stringify(usuario));
+    const almacen = recordar ? localStorage : sessionStorage;
+    almacen.setItem('ps_token', token);
+    almacen.setItem('ps_usuario', JSON.stringify(usuario));
     setUsuario(usuario);
+    return usuario;
   }
 
   function logout() {
-    localStorage.removeItem('ps_token');
-    localStorage.removeItem('ps_usuario');
+    for (const almacen of [localStorage, sessionStorage]) {
+      almacen.removeItem('ps_token');
+      almacen.removeItem('ps_usuario');
+    }
     setUsuario(null);
   }
 

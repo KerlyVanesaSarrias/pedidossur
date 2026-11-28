@@ -18,4 +18,8 @@ export class Usuario {
 
   @Column({ type: 'simple-enum', enum: Rol })
   rol: Rol;
+
+  // Zonas que visita un vendedor (por ejemplo "Norte,Oriente"); vacío para gerencia y bodega
+  @Column({ nullable: true })
+  zonas?: string;
 }

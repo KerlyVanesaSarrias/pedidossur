@@ -1,6 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMinSize, IsEnum, IsInt, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { EstadoPedido } from './pedido.entity';
 
 export class ItemPedidoDto {
@@ -29,6 +38,11 @@ export class CrearPedidoDto {
   @IsOptional()
   @IsString()
   observaciones?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-29', description: 'Fecha de entrega (AAAA-MM-DD)' })
+  @IsOptional()
+  @IsDateString({}, { message: 'La fecha de entrega no es válida' })
+  fechaEntrega?: string;
 }
 
 export class CambiarEstadoDto {

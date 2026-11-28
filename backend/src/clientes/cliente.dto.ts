@@ -1,5 +1,6 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches } from 'class-validator';
+import { IsIn, IsNotEmpty, IsString, Matches } from 'class-validator';
+import { ZONAS } from './cliente.entity';
 
 export class CrearClienteDto {
   @ApiProperty({ example: '900123456-7' })
@@ -26,10 +27,14 @@ export class CrearClienteDto {
   @IsNotEmpty()
   direccion: string;
 
-  @ApiProperty({ example: 'Campoalegre' })
+  @ApiProperty({ example: 'Neiva' })
   @IsString()
   @IsNotEmpty()
   municipio: string;
+
+  @ApiProperty({ example: 'Norte', enum: ZONAS })
+  @IsIn(ZONAS, { message: `La zona debe ser una de: ${ZONAS.join(', ')}` })
+  zona: string;
 }
 
 export class ActualizarClienteDto extends PartialType(CrearClienteDto) {}

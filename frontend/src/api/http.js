@@ -3,12 +3,16 @@ import axios from 'axios';
 /** Instancia de Axios con la URL base de la API. Todas las peticiones salen de aquí. */
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3100/api',
-  timeout: 10000,
+  // El servidor gratuito se duerme si nadie lo usa y tarda en despertar, por eso el margen amplio
+  timeout: 60000,
 });
+
+/** El token puede estar en localStorage ("Recordarme") o solo en la pestaña actual. */
+export const leerToken = () => localStorage.getItem('ps_token') ?? sessionStorage.getItem('ps_token');
 
 // Antes de cada petición se agrega el token guardado al iniciar sesión
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('ps_token');
+  const token = leerToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -18,8 +22,10 @@ http.interceptors.response.use(
   (respuesta) => respuesta,
   (error) => {
     if (error.response?.status === 401 && !error.config.url.endsWith('/auth/login')) {
-      localStorage.removeItem('ps_token');
-      localStorage.removeItem('ps_usuario');
+      for (const almacen of [localStorage, sessionStorage]) {
+        almacen.removeItem('ps_token');
+        almacen.removeItem('ps_usuario');
+      }
       window.location.assign('/login');
     }
     return Promise.reject(error);
@@ -30,6 +36,7 @@ http.interceptors.response.use(
 export function mensajeDeError(error) {
   const msg = error.response?.data?.message;
   if (Array.isArray(msg)) return msg.join('. ');
+  if (error.code === 'ECONNABORTED') return 'El servidor tardó demasiado en responder. Intenta de nuevo.';
   return msg ?? 'No se pudo conectar con el servidor';
 }
 

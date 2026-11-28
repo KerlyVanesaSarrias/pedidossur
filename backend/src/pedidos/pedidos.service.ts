@@ -2,17 +2,27 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Cliente } from '../clientes/cliente.entity';
+import { MovimientoInventario, TipoMovimiento } from '../inventario/movimiento.entity';
 import { Producto } from '../productos/producto.entity';
 import { CrearPedidoDto } from './pedido.dto';
-import { DetallePedido, EstadoPedido, Pedido } from './pedido.entity';
+import { DetallePedido, EstadoPedido, EventoPedido, Pedido } from './pedido.entity';
 
 /** Cambios de estado permitidos. Así nadie pasa un pedido de PENDIENTE a ENTREGADO de un salto. */
-const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
+export const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
   PENDIENTE: [EstadoPedido.ALISTADO, EstadoPedido.CANCELADO],
   ALISTADO: [EstadoPedido.DESPACHADO, EstadoPedido.CANCELADO],
   DESPACHADO: [EstadoPedido.ENTREGADO],
   ENTREGADO: [],
   CANCELADO: [],
+};
+
+/** Texto que queda en el historial con cada estado. */
+export const DESCRIPCION_ESTADO: Record<EstadoPedido, string> = {
+  PENDIENTE: 'Pedido recibido',
+  ALISTADO: 'Pedido alistado en bodega',
+  DESPACHADO: 'Pedido despachado (en ruta)',
+  ENTREGADO: 'Pedido entregado al cliente',
+  CANCELADO: 'Pedido cancelado; las unidades volvieron a bodega',
 };
 
 @Injectable()
@@ -67,16 +77,31 @@ export class PedidosService {
         cliente,
         vendedor,
         observaciones: dto.observaciones,
+        fechaEntrega: dto.fechaEntrega,
         detalles,
         total: detalles.reduce((suma, d) => suma + d.subtotal, 0),
+        eventos: [em.create(EventoPedido, { estado: EstadoPedido.PENDIENTE, descripcion: 'Pedido recibido', usuario: vendedor })],
       });
       const guardado = await em.save(pedido);
+
+      // La salida de bodega queda registrada en el kardex de cada producto
+      await em.save(
+        detalles.map((d) =>
+          em.create(MovimientoInventario, {
+            producto: d.producto,
+            tipo: TipoMovimiento.SALIDA,
+            cantidad: d.cantidad,
+            motivo: `Pedido #${guardado.id}`,
+            usuario: vendedor,
+          }),
+        ),
+      );
       return em.findOneByOrFail(Pedido, { id: guardado.id });
     });
   }
 
   /** Avanza el estado del pedido. Si se cancela, las unidades vuelven a bodega. */
-  cambiarEstado(id: number, nuevo: EstadoPedido) {
+  cambiarEstado(id: number, nuevo: EstadoPedido, usuario: string) {
     return this.dataSource.transaction(async (em) => {
       const pedido = await em.findOneBy(Pedido, { id });
       if (!pedido) throw new NotFoundException(`No existe el pedido ${id}`);
@@ -86,9 +111,20 @@ export class PedidosService {
       if (nuevo === EstadoPedido.CANCELADO) {
         for (const d of pedido.detalles) {
           await em.increment(Producto, { id: d.producto.id }, 'stock', d.cantidad);
+          await em.save(
+            em.create(MovimientoInventario, {
+              producto: d.producto,
+              tipo: TipoMovimiento.ENTRADA,
+              cantidad: d.cantidad,
+              motivo: `Pedido #${id} cancelado`,
+              usuario,
+            }),
+          );
         }
+        pedido.ruta = null;
       }
       pedido.estado = nuevo;
+      pedido.eventos.push(em.create(EventoPedido, { estado: nuevo, descripcion: DESCRIPCION_ESTADO[nuevo], usuario }));
       await em.save(pedido);
       return em.findOneByOrFail(Pedido, { id });
     });

@@ -7,6 +7,6 @@ export default function RutaPrivada({ roles }) {
   const ubicacion = useLocation();
 
   if (!usuario) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
-  if (roles && !tieneRol(...roles)) return <Navigate to="/" replace />;
+  if (roles && !tieneRol(...roles)) return <Navigate to="/inicio" replace />;
   return <Outlet />;
 }

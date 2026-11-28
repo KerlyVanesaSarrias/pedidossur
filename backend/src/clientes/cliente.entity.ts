@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
+/** Zonas de reparto. Cada ruta de despacho cubre una o varias. */
+export const ZONAS = ['Norte', 'Centro', 'Sur', 'Oriente', 'Municipios'] as const;
+
 @Entity('clientes')
 export class Cliente {
   @ApiProperty({ example: 1 })
@@ -11,7 +14,7 @@ export class Cliente {
   @Column({ unique: true })
   documento: string;
 
-  @ApiProperty({ example: 'Tienda La Esperanza' })
+  @ApiProperty({ example: 'Tienda La Esquina' })
   @Column()
   nombre: string;
 
@@ -30,4 +33,8 @@ export class Cliente {
   @ApiProperty({ example: 'Neiva' })
   @Column()
   municipio: string;
+
+  @ApiProperty({ example: 'Norte', enum: ZONAS, description: 'Zona de reparto' })
+  @Column({ default: 'Centro' })
+  zona: string;
 }

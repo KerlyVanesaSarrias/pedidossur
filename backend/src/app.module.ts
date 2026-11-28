@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { ClientesModule } from './clientes/clientes.module';
+import { DespachosModule } from './despachos/despachos.module';
+import { InventarioModule } from './inventario/inventario.module';
 import { PedidosModule } from './pedidos/pedidos.module';
 import { ProductosModule } from './productos/productos.module';
 import { ReportesModule } from './reportes/reportes.module';
@@ -35,6 +37,8 @@ const usaPostgres = process.env.DB_TYPE === 'postgres';
     ProductosModule,
     ClientesModule,
     PedidosModule,
+    InventarioModule,
+    DespachosModule,
     ReportesModule,
   ],
   providers: [SeedService],

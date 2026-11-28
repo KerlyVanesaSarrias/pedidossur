@@ -6,7 +6,8 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors({ origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(',') });
+  // Solo el front-end autorizado (y el entorno local) puede llamar a la API desde el navegador
+  app.enableCors({ origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(',').map((o) => o.trim()) });
   app.setGlobalPrefix('api');
   // Valida los DTO y descarta los campos que no estén declarados
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -15,7 +16,9 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('PedidosSur API')
     .setDescription(
-      'API REST de la Distribuidora Surcolombiana de Alimentos: productos, clientes, pedidos e inventario.',
+      'API REST de la Distribuidora Surcolombiana de Alimentos: pedidos, inventario, despachos, clientes y reportes. ' +
+        'Para probar los endpoints protegidos: POST /api/auth/login con gerente@pedidossur.co y la clave Sur2026*, ' +
+        'copiar el token y pegarlo en el botón Authorize.',
     )
     .setVersion('1.0')
     .addBearerAuth()

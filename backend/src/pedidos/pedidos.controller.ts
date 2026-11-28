@@ -29,7 +29,7 @@ export class PedidosController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Detalle de un pedido con sus productos' })
+  @ApiOperation({ summary: 'Detalle de un pedido con sus productos e historial' })
   @ApiOkResponse({ type: Pedido })
   obtener(@Param('id', ParseIntPipe) id: number) {
     return this.pedidos.obtener(id);
@@ -49,7 +49,7 @@ export class PedidosController {
   @ApiOperation({ summary: 'Cambia el estado del pedido (alistado, despachado, entregado o cancelado)' })
   @ApiOkResponse({ type: Pedido })
   @ApiBadRequestResponse({ description: 'El cambio de estado no está permitido' })
-  cambiarEstado(@Param('id', ParseIntPipe) id: number, @Body() dto: CambiarEstadoDto) {
-    return this.pedidos.cambiarEstado(id, dto.estado);
+  cambiarEstado(@Param('id', ParseIntPipe) id: number, @Body() dto: CambiarEstadoDto, @Req() req: any) {
+    return this.pedidos.cambiarEstado(id, dto.estado, req.usuario.nombre);
   }
 }
