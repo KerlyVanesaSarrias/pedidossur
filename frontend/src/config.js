@@ -3,7 +3,7 @@
  * Para publicar el video de la demostración basta con pegar aquí el enlace de YouTube
  * (por ejemplo https://youtu.be/abc123) y volver a desplegar.
  */
-export const VIDEO_URL = '';
+export const VIDEO_URL = 'https://youtu.be/1_qzcGJTdsE';
 
 export const REPOSITORIO = 'https://github.com/KerlyVanesaSarrias/pedidossur';
 
