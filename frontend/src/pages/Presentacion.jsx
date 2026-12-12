@@ -87,7 +87,7 @@ export default function Presentacion() {
           </div>
           <figure className="captura" style={{ margin: 0 }}>
             <div className="barra-nav"><i /><i /><i /></div>
-            <img src="/img/inicio.png" alt="Pantalla de inicio de PedidosSur con indicadores del día, últimos pedidos y alertas de stock" style={{ width: '100%', display: 'block' }} />
+            <img src="/img/inicio.webp" width="1200" height="750" fetchPriority="high" alt="Pantalla de inicio de PedidosSur con indicadores del día, últimos pedidos y alertas de stock" style={{ width: '100%', height: 'auto', display: 'block' }} />
           </figure>
         </div>
       </section>
@@ -106,7 +106,7 @@ export default function Presentacion() {
             {PROBLEMAS.map((p) => (
               <article className="tarjeta-l" key={p.titulo}>
                 <span className="cifra">{p.cifra}</span>
-                <h3>{p.titulo}</h3>
+                <h4>{p.titulo}</h4>
                 <p>{p.texto}</p>
               </article>
             ))}
@@ -152,7 +152,7 @@ export default function Presentacion() {
               </ul>
             </div>
             <figure style={{ margin: 0, display: 'flex', justifyContent: 'center' }}>
-              <img src="/img/movil.png" alt="Pantalla de toma de pedido en el celular" style={{ width: 280, borderRadius: 24, border: '8px solid var(--ink)', boxShadow: '0 20px 50px -20px rgba(0,0,0,.4)' }} />
+              <img src="/img/movil.webp" width="560" height="1212" loading="lazy" alt="Pantalla de toma de pedido en el celular" style={{ width: 280, height: 'auto', borderRadius: 24, border: '8px solid var(--ink)', boxShadow: '0 20px 50px -20px rgba(0,0,0,.4)' }} />
             </figure>
           </div>
         </div>
