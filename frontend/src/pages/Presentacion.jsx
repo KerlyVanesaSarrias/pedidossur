@@ -106,7 +106,7 @@ export default function Presentacion() {
             {PROBLEMAS.map((p) => (
               <article className="tarjeta-l" key={p.titulo}>
                 <span className="cifra">{p.cifra}</span>
-                <h4>{p.titulo}</h4>
+                <h3>{p.titulo}</h3>
                 <p>{p.texto}</p>
               </article>
             ))}
@@ -168,7 +168,7 @@ export default function Presentacion() {
           <ol className="proceso">
             {PROCESO.map((p) => (
               <li key={p.titulo}>
-                <h4>{p.titulo}</h4>
+                <h3>{p.titulo}</h3>
                 <p>{p.texto}</p>
               </li>
             ))}
