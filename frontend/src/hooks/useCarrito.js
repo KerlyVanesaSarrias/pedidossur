@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 
 /**
  * useReducer: el carrito del pedido tiene varias acciones (sumar, restar, fijar cantidad,
@@ -36,9 +36,30 @@ export function carritoReducer(estado, accion) {
   }
 }
 
-/** Hook propio: envuelve el reducer y calcula las líneas, unidades y total del carrito. */
-export function useCarrito() {
-  const [estado, dispatch] = useReducer(carritoReducer, {});
+const leerGuardado = (llave) => {
+  if (!llave) return {};
+  try {
+    return JSON.parse(sessionStorage.getItem(llave)) ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Hook propio: envuelve el reducer y calcula las líneas, unidades y total del carrito.
+ * Si recibe una clave (el cliente en la toma de pedido), el carrito se guarda en sessionStorage:
+ * así el vendedor puede salir a revisar la ruta y al volver encuentra el pedido como lo dejó (issue #11).
+ */
+export function useCarrito(clave) {
+  const llave = clave ? `ps_carrito_${clave}` : null;
+  const [estado, dispatch] = useReducer(carritoReducer, llave, leerGuardado);
+
+  useEffect(() => {
+    if (!llave) return;
+    if (Object.keys(estado).length) sessionStorage.setItem(llave, JSON.stringify(estado));
+    else sessionStorage.removeItem(llave);
+  }, [llave, estado]);
+
   const lineas = Object.values(estado);
   return {
     lineas,

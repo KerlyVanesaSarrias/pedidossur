@@ -12,8 +12,8 @@ export default function TomarPedido() {
   const navegar = useNavigate();
   const { datos: clientes } = useApi(clientesApi.listar);
   const { datos: productos, cargando } = useApi(() => productosApi.listar(), []);
-  // El mismo carrito (useReducer) que usa el formulario de escritorio
-  const carrito = useCarrito();
+  // El mismo carrito (useReducer) que usa el formulario de escritorio, guardado por cliente
+  const carrito = useCarrito(clienteId);
   const [buscar, setBuscar] = useState('');
   const [categoria, setCategoria] = useState('');
   const [error, setError] = useState('');

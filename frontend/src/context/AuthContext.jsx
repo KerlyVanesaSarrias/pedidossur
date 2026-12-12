@@ -28,6 +28,8 @@ export function AuthProvider({ children }) {
       almacen.removeItem('ps_token');
       almacen.removeItem('ps_usuario');
     }
+    // Los pedidos a medio armar no deben quedar para el siguiente usuario de la pestaña
+    Object.keys(sessionStorage).filter((k) => k.startsWith('ps_carrito_')).forEach((k) => sessionStorage.removeItem(k));
     setUsuario(null);
   }
 
