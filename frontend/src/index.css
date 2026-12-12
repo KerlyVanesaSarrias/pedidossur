@@ -429,6 +429,11 @@ button.chip.on { background: var(--accent-soft); color: var(--accent); border-co
   .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
   .kpi .n { font-size: 21px; }
   .nav span { display: none; }
+  /* Con todas las opciones de gerencia la barra no cabía y Cerrar sesión quedaba cortado (issue #13) */
+  .nav { padding: 8px; }
+  .side .logo { margin-right: 4px; }
+  .me { padding-left: 4px; }
+  .me .av { display: none; }
   .top .acciones { width: 100%; margin-left: 0; }
   .top .search { flex: 1 1 200px; width: auto; }
   .filters select { width: calc(50% - 5px); }
