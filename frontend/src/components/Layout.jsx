@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import Cargando from './Cargando.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { iniciales } from './comunes.jsx';
 import Icono, { Logo } from './Icono.jsx';
@@ -51,7 +53,9 @@ export default function Layout() {
         </div>
       </aside>
       <main className="main">
-        <Outlet />
+        <Suspense fallback={<Cargando />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

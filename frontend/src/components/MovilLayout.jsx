@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import Cargando from './Cargando.jsx';
 import Icono from './Icono.jsx';
 
 /**
@@ -14,7 +16,9 @@ export default function MovilLayout() {
   return (
     <div className="movil-fondo">
       <div className="mobile">
-        <Outlet />
+        <Suspense fallback={<Cargando />}>
+          <Outlet />
+        </Suspense>
         {!conCarrito && (
           <nav className="mtab" aria-label="Navegación móvil">
             <NavLink to="/movil" end>
