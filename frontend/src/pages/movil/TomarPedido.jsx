@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { mensajeDeError } from '../../api/http.js';
 import { clientesApi, pedidosApi, productosApi } from '../../api/servicios.js';
 import Icono from '../../components/Icono.jsx';
+import Modal from '../../components/Modal.jsx';
 import { Cantidad, Cargando, Mensaje, MiniaturaProducto, diaDe, pesos, sumarDias } from '../../components/comunes.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { useCarrito } from '../../hooks/useCarrito.js';
@@ -18,6 +19,8 @@ export default function TomarPedido() {
   const [categoria, setCategoria] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  // Resumen antes de enviar (issue #12)
+  const [revisando, setRevisando] = useState(false);
 
   // La pestaña "Pedido" de la barra inferior vuelve al último cliente atendido
   useEffect(() => {
@@ -44,6 +47,8 @@ export default function TomarPedido() {
     .filter((p) => (!categoria || p.categoria === categoria) && (!buscar || p.nombre.toLowerCase().includes(buscar.toLowerCase())))
     // Los agotados van al final
     .sort((a, b) => (a.stock === 0) - (b.stock === 0));
+  const entrega = sumarDias(diaDe(), 1);
+  const entregaTexto = new Date(`${entrega}T12:00:00`).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 
   async function enviar() {
     setEnviando(true);
@@ -51,7 +56,7 @@ export default function TomarPedido() {
     try {
       const pedido = await pedidosApi.crear({
         clienteId: Number(clienteId),
-        fechaEntrega: sumarDias(diaDe(), 1),
+        fechaEntrega: entrega,
         items: carrito.lineas.map((l) => ({ productoId: l.producto.id, cantidad: l.cantidad })),
       });
       carrito.vaciar();
@@ -107,7 +112,7 @@ export default function TomarPedido() {
           })}
           {!cargando && visibles.length === 0 && <p className="vacio">No hay productos con ese filtro.</p>}
         </div>
-        <Mensaje>{error}</Mensaje>
+        {!revisando && <Mensaje>{error}</Mensaje>}
       </div>
       {/* Barra fija del carrito, como en las apps de domicilios */}
       <div className="cartbar">
@@ -115,10 +120,41 @@ export default function TomarPedido() {
           {carrito.lineas.length} producto{carrito.lineas.length === 1 ? '' : 's'} · {carrito.unidades} und
           <b>{pesos(carrito.total)}</b>
         </div>
-        <button className="btn pri" disabled={!carrito.lineas.length || enviando} onClick={enviar}>
-          {enviando ? 'Enviando…' : 'Enviar pedido'}
+        <button className="btn pri" disabled={!carrito.lineas.length} onClick={() => setRevisando(true)}>
+          Revisar pedido
         </button>
       </div>
+      {revisando && (
+        <Modal titulo="Revisa el pedido" onCerrar={() => !enviando && setRevisando(false)}>
+          <p className="note" style={{ margin: 0 }}>
+            {cliente?.nombre ?? 'Cliente'} · entrega el {entregaTexto}
+          </p>
+          <ul className="resumen-pedido">
+            {carrito.lineas.map((l) => (
+              <li key={l.producto.id}>
+                <span>
+                  {l.producto.nombre}
+                  <small>{l.cantidad} × {pesos(l.producto.precio)}</small>
+                </span>
+                <b>{pesos(l.cantidad * l.producto.precio)}</b>
+              </li>
+            ))}
+            <li className="total">
+              <span>Total · {carrito.unidades} und</span>
+              <b>{pesos(carrito.total)}</b>
+            </li>
+          </ul>
+          <Mensaje>{error}</Mensaje>
+          <div className="acciones-confirmar">
+            <button type="button" className="btn" onClick={() => setRevisando(false)} disabled={enviando}>
+              Seguir editando
+            </button>
+            <button type="button" className="btn pri" onClick={enviar} disabled={enviando}>
+              {enviando ? 'Enviando…' : 'Confirmar y enviar'}
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }
