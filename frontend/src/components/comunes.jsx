@@ -135,14 +135,14 @@ export function MiniaturaProducto({ producto }) {
 }
 
 /** Selector − cantidad + con botones grandes para el pulgar. */
-export function Cantidad({ valor, onMas, onMenos, max }) {
+export function Cantidad({ valor, onMas, onMenos, max, nombre }) {
   return (
     <div className="qty">
-      <button type="button" onClick={onMenos} disabled={valor === 0} aria-label="Quitar uno">
+      <button type="button" onClick={onMenos} disabled={valor === 0} aria-label={nombre ? `Quitar una unidad de ${nombre}` : 'Quitar uno'}>
         −
       </button>
       <b aria-live="polite">{valor}</b>
-      <button type="button" onClick={onMas} disabled={valor >= max} aria-label="Agregar uno">
+      <button type="button" onClick={onMas} disabled={valor >= max} aria-label={nombre ? `Agregar una unidad de ${nombre}` : 'Agregar uno'}>
         +
       </button>
     </div>

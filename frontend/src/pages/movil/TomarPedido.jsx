@@ -100,7 +100,7 @@ export default function TomarPedido() {
                 {p.stock === 0 ? (
                   <span className="chip warn">Sin stock</span>
                 ) : (
-                  <Cantidad valor={carrito.cantidadDe(p.id)} max={p.stock} onMas={() => carrito.sumar(p)} onMenos={() => carrito.restar(p)} />
+                  <Cantidad valor={carrito.cantidadDe(p.id)} max={p.stock} nombre={p.nombre} onMas={() => carrito.sumar(p)} onMenos={() => carrito.restar(p)} />
                 )}
               </div>
             );
