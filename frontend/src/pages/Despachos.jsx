@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { mensajeDeError } from '../api/http.js';
 import { despachosApi } from '../api/servicios.js';
+import Confirmar from '../components/Confirmar.jsx';
 import { Barra, Cargando, EstadoChip, Mensaje, pesos } from '../components/comunes.jsx';
 import { useApi } from '../hooks/useApi.js';
 
@@ -18,6 +19,8 @@ export default function Despachos() {
   const [rutaId, setRutaId] = useState('');
   const [aviso, setAviso] = useState({ tipo: 'ok', texto: '' });
   const [enviando, setEnviando] = useState(false);
+  // Ruta que espera confirmación de salida
+  const [porSalir, setPorSalir] = useState(null);
 
   function alternar(id) {
     const nueva = new Set(seleccion);
@@ -45,8 +48,11 @@ export default function Despachos() {
     }
   }
 
-  async function salida(ruta) {
-    if (!confirm(`¿Confirmas la salida de ${ruta.nombre}? Los pedidos alistados quedarán "en ruta".`)) return;
+  const salida = (ruta) => setPorSalir(ruta);
+
+  async function confirmarSalida() {
+    const ruta = porSalir;
+    setPorSalir(null);
     try {
       const r = await despachosApi.salida(ruta.id);
       setAviso({ tipo: 'ok', texto: `${ruta.nombre} salió con ${r.despachados} pedido(s)` });
@@ -174,6 +180,11 @@ export default function Despachos() {
             </section>
           ))}
         </div>
+      )}
+      {porSalir && (
+        <Confirmar titulo={`Salida de ${porSalir.nombre}`} textoAccion="Confirmar salida" onConfirmar={confirmarSalida} onCerrar={() => setPorSalir(null)}>
+          Los pedidos alistados de esta ruta quedarán &quot;en ruta&quot;.
+        </Confirmar>
       )}
     </>
   );

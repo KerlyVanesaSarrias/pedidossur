@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { mensajeDeError } from '../api/http.js';
 import { pedidosApi } from '../api/servicios.js';
+import Confirmar from '../components/Confirmar.jsx';
 import Icono from '../components/Icono.jsx';
 import { Barra, Cargando, EstadoChip, Mensaje, fecha, hora, pesos } from '../components/comunes.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -34,9 +35,14 @@ export default function DetallePedido() {
   const { datos: pedido, cargando, error, setDatos } = useApi(() => pedidosApi.obtener(id), [id]);
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [porCancelar, setPorCancelar] = useState(false);
 
-  async function cambiar(estado) {
-    if (estado === 'CANCELADO' && !confirm('¿Cancelar el pedido? Las unidades vuelven al inventario.')) return;
+  async function cambiar(estado, confirmado = false) {
+    if (estado === 'CANCELADO' && !confirmado) {
+      setPorCancelar(true);
+      return;
+    }
+    setPorCancelar(false);
     setEnviando(true);
     try {
       setDatos(await pedidosApi.cambiarEstado(id, estado));
@@ -177,6 +183,11 @@ export default function DetallePedido() {
           </div>
         </div>
       </div>
+      {porCancelar && (
+        <Confirmar titulo={`Cancelar el pedido #${pedido.id}`} textoAccion="Sí, cancelar pedido" peligro onConfirmar={() => cambiar('CANCELADO', true)} onCerrar={() => setPorCancelar(false)}>
+          Las unidades reservadas vuelven al inventario. Esta acción no se puede deshacer.
+        </Confirmar>
+      )}
     </>
   );
 }

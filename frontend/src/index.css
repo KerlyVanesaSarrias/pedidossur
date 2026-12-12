@@ -279,6 +279,7 @@ button.chip.on { background: var(--accent-soft); color: var(--accent); border-co
 .modal { max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 14px; }
 .modal-cab { display: flex; justify-content: space-between; align-items: center; }
 .modal-cab h3 { margin: 0; }
+.acciones-confirmar { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 @keyframes aparece { from { opacity: 0; } }
 
 /* ---------- Login ---------- */
